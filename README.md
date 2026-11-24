@@ -114,10 +114,11 @@ python main.py
 The same logic works without the GUI — handy for scripts and task scheduler:
 
 ```bash
-python main.py --folder "C:\Downloads" --dry-run   # показать план
-python main.py --folder "C:\Downloads"             # спросить подтверждение
-python main.py --folder "C:\Downloads" --yes       # переместить сразу
-python main.py --undo                              # отменить последнюю сортировку
+python main.py --folder "C:\Downloads" --dry-run   # show the plan
+python main.py --folder "C:\Downloads"             # ask for confirmation
+python main.py --folder "C:\Downloads" --yes       # move right away
+python main.py --undo                              # undo the last sort
+python main.py --version                           # print the app version
 ```
 
 Exit code `0` means success, `1` means an error or a failed undo.
