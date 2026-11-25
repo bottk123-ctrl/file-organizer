@@ -5,6 +5,7 @@ import os
 import config
 from core.history import clear_history, load_history, save_history
 from core.organizer import SortResult, apply_plan, plan_sort, undo_sort
+from core.rules import OTHER_CATEGORY, build_lookup
 
 
 def build_parser():
@@ -38,6 +39,11 @@ def build_parser():
         "--version",
         action="version",
         version=f"{config.APP_NAME} {config.VERSION}",
+    )
+    parser.add_argument(
+        "--list-categories",
+        action="store_true",
+        help="показать категории и их расширения (с учётом пользовательских правил)",
     )
     return parser
 
@@ -79,6 +85,26 @@ def _print_plan(plan):
     print(plan.summary())
 
 
+def _categories_payload():
+    grouped = {}
+    for extension, category in build_lookup().items():
+        grouped.setdefault(category, set()).add(extension)
+    return {
+        "other": OTHER_CATEGORY,
+        "categories": {
+            category: sorted(extensions)
+            for category, extensions in sorted(grouped.items())
+        },
+    }
+
+
+def _print_categories():
+    payload = _categories_payload()
+    for category, extensions in payload["categories"].items():
+        print(f"{category} ({len(extensions)}): {', '.join(extensions)}")
+    print(f"{payload['other']}: все остальные расширения")
+
+
 def _run_undo(args):
     pairs = load_history()
     if not pairs:
@@ -111,6 +137,13 @@ def _run_undo(args):
 
 
 def run_cli(args):
+    if args.list_categories:
+        if args.json:
+            _print_json(_categories_payload())
+        else:
+            _print_categories()
+        return 0
+
     if args.undo:
         return _run_undo(args)
 
@@ -173,7 +206,7 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if args.folder or args.undo:
+    if args.folder or args.undo or args.list_categories:
         return run_cli(args)
 
     # Окно импортируется лениво, чтобы CLI работал и без графической сессии.

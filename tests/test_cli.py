@@ -76,6 +76,44 @@ def test_version_flag(capsys):
     assert "File Organizer" in capsys.readouterr().out
 
 
+def test_list_categories_output(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+
+    code = main(["--list-categories"])
+
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "Изображения" in out
+    assert ".jpg" in out
+    assert "все остальные расширения" in out
+
+
+def test_list_categories_json_output(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+
+    code = main(["--list-categories", "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert ".jpg" in payload["categories"]["Изображения"]
+    assert payload["other"] == "Прочее"
+
+
+def test_list_categories_includes_custom_rules(tmp_path, monkeypatch, capsys):
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    (data_dir / "categories.json").write_text(
+        '{"Музыка": [".flp"]}', encoding="utf-8"
+    )
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(data_dir))
+
+    code = main(["--list-categories", "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert payload["categories"]["Музыка"] == [".flp"]
+
+
 def test_dry_run_json_output(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
     _touch(tmp_path, "photo.jpg")

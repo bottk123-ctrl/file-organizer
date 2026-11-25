@@ -47,6 +47,8 @@ touches anything and a one-click **undo**.
 - Big folders stay responsive: sorting runs in a background thread and shows live
   progress (`N of M`).
 - `--json` output for the command line, handy for scripts and the task scheduler.
+- `--list-categories` prints every category with its extensions, including the ones
+  from `categories.json`.
 - Custom categories: drop a `categories.json` next to the history file (see below)
   to add your own extensions or override the built-ins — no code changes needed.
 - Error handling: locked files and access issues never crash the app.
@@ -119,6 +121,7 @@ python main.py --folder "C:\Downloads"             # ask for confirmation
 python main.py --folder "C:\Downloads" --yes       # move right away
 python main.py --undo                              # undo the last sort
 python main.py --version                           # print the app version
+python main.py --list-categories                   # list categories and extensions
 ```
 
 Exit code `0` means success, `1` means an error or a failed undo.
