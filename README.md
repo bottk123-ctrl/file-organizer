@@ -160,9 +160,10 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests cover the category rules in `core/rules.py` and the sorting, service-file
-skipping, conflict resolution, and undo logic in `core/organizer.py`. They run
-automatically on every push and pull request through GitHub Actions.
+The tests cover the category rules in `core/rules.py`, the sorting, service-file
+skipping, conflict resolution, and undo logic in `core/organizer.py`, the saved
+undo history, and the command line mode in `main.py`. They run automatically on
+every push and pull request through GitHub Actions.
 
 ## 🛠 Build a standalone .exe
 
@@ -184,6 +185,11 @@ file-organizer/
 ├── requirements.txt           # runtime dependencies
 ├── requirements-dev.txt       # build and test dependencies
 ├── pyproject.toml             # pytest configuration
+├── conftest.py                # shared pytest fixtures
+├── LICENSE                    # MIT license
+├── README.md                  # this file
+├── .github/
+│   └── workflows/             # CI: tests on every push and pull request
 ├── assets/
 │   └── screenshots/           # README screenshots
 ├── tests/
