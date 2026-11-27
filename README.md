@@ -28,6 +28,8 @@ touches anything and a one-click **undo**.
 ## ✨ Features
 
 - Folder picker via the native system dialog.
+- You can also type or paste a path by hand — the action buttons enable themselves,
+  and Enter builds the preview right away.
 - **Preview** — a list of planned moves (`file → category`) plus a per-category
   summary before anything changes.
 - **Undo** — reverts the last sort: files go back to their original locations and

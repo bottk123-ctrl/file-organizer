@@ -22,6 +22,15 @@ def _capped_preview(lines):
     return "\n".join(lines[:PREVIEW_LIMIT]) + f"\n... и ещё {hidden} файл(ов)"
 
 
+def path_buttons_state(folder):
+    """Состояние кнопок по содержимому поля пути.
+
+    Путь можно не только выбрать в диалоге, но и ввести руками — тогда кнопки
+    должны включаться так же.
+    """
+    return "normal" if folder.strip() else "disabled"
+
+
 class App(ctk.CTk):
     def __init__(self):
         ctk.set_appearance_mode(config.APPEARANCE_MODE)
@@ -59,6 +68,9 @@ class App(ctk.CTk):
             placeholder_text="Путь к папке не выбран",
         )
         self.path_field.pack(pady=10)
+        # Ручной ввод пути тоже включает кнопки, а Enter сразу строит предпросмотр.
+        self.path_field.bind("<KeyRelease>", self._on_path_changed)
+        self.path_field.bind("<Return>", lambda _event: self.preview_files())
 
         self.button_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.button_frame.pack(pady=10)
@@ -112,13 +124,18 @@ class App(ctk.CTk):
         if folder:
             self.path_field.delete(0, "end")
             self.path_field.insert(0, folder)
-            self.preview_button.configure(state="normal")
-            self.sort_button.configure(state="normal")
-            self.open_button.configure(state="normal")
+            self._on_path_changed()
             # Отмена предыдущей сортировки остаётся доступной и для другой папки.
             self.undo_button.configure(state="normal" if self.last_result else "disabled")
             self.status_label.configure(text="")
             self._set_preview("")
+
+    def _on_path_changed(self, _event=None):
+        """Включить кнопки, когда в поле появился путь (в т.ч. введённый руками)."""
+        state = path_buttons_state(self.path_field.get())
+        self.preview_button.configure(state=state)
+        self.sort_button.configure(state=state)
+        self.open_button.configure(state=state)
 
     def open_folder(self):
         folder = self.path_field.get().strip()
@@ -142,6 +159,9 @@ class App(ctk.CTk):
         folder = self.path_field.get().strip()
         if not folder:
             messagebox.showwarning(config.APP_NAME, "Сначала выберите папку.")
+            return None
+        if not os.path.isdir(folder):
+            messagebox.showwarning(config.APP_NAME, "Папка не найдена.")
             return None
         return folder
 
