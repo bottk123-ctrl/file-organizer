@@ -2,7 +2,7 @@ import pytest
 
 try:
     from ui.app import path_buttons_state
-except Exception as exc:  # pragma: no cover - окружение без GUI (например, headless CI)
+except ImportError as exc:  # pragma: no cover - окружение без GUI (нет customtkinter)
     pytest.skip(f"UI недоступен: {exc}", allow_module_level=True)
 
 
