@@ -135,18 +135,33 @@ def sort_folder(folder):
     return apply_plan(plan_sort(folder))
 
 
+def plan_undo(result):
+    """Разложить историю на пары, которые можно вернуть, и причины пропуска.
+
+    Ничего не трогает на диске — используется и для предпросмотра отмены.
+    """
+    restorable = []
+    errors = []
+    for source, destination in reversed(result.moved_paths):
+        if not os.path.exists(destination):
+            errors.append(f"{os.path.basename(destination)}: файл не найден, пропущен")
+            continue
+        if os.path.exists(source):
+            errors.append(f"{os.path.basename(source)}: на исходном месте уже есть файл")
+            continue
+        restorable.append((source, destination))
+    return restorable, errors
+
+
 def undo_sort(result):
     undo = SortResult()
     restored = []
 
-    for source, destination in reversed(result.moved_paths):
+    restorable, errors = plan_undo(result)
+    undo.errors.extend(errors)
+
+    for source, destination in restorable:
         try:
-            if not os.path.exists(destination):
-                undo.errors.append(f"{os.path.basename(destination)}: файл не найден, пропущен")
-                continue
-            if os.path.exists(source):
-                undo.errors.append(f"{os.path.basename(source)}: на исходном месте уже есть файл")
-                continue
             os.makedirs(os.path.dirname(source), exist_ok=True)
             shutil.move(destination, source)
             undo.moved += 1

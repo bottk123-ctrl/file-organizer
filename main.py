@@ -4,7 +4,7 @@ import os
 
 import config
 from core.history import clear_history, load_history, save_history
-from core.organizer import SortResult, apply_plan, plan_sort, undo_sort
+from core.organizer import SortResult, apply_plan, plan_sort, plan_undo, undo_sort
 from core.rules import OTHER_CATEGORY, build_lookup
 
 
@@ -17,7 +17,7 @@ def build_parser():
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="показать план перемещений, ничего не меняя",
+        help="показать план перемещений (или отмены), ничего не меняя",
     )
     parser.add_argument(
         "--undo",
@@ -116,6 +116,28 @@ def _run_undo(args):
         return 1
 
     result = SortResult.from_paths(pairs)
+
+    if args.dry_run:
+        restorable, errors = plan_undo(result)
+        if args.json:
+            _print_json(
+                {
+                    "mode": "undo-dry-run",
+                    "restorable": len(restorable),
+                    "moves": _moves_payload(restorable),
+                    "errors": errors,
+                }
+            )
+        else:
+            if not restorable:
+                print("Нет файлов для восстановления.")
+            for source, destination in restorable:
+                print(f"{os.path.basename(destination)}  ->  {os.path.dirname(source)}")
+            if errors:
+                print()
+                print("\n".join(errors))
+        return 0
+
     undo = undo_sort(result)
     if result.moved_paths:
         save_history(result.moved_paths)

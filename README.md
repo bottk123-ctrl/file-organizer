@@ -49,6 +49,7 @@ touches anything and a one-click **undo**.
 - Big folders stay responsive: sorting runs in a background thread and shows live
   progress (`N of M`).
 - `--json` output for the command line, handy for scripts and the task scheduler.
+- `--undo --dry-run` shows what an undo would restore without touching anything.
 - `--list-categories` prints every category with its extensions, including the ones
   from `categories.json`.
 - Custom categories: drop a `categories.json` next to the history file (see below)
@@ -122,6 +123,7 @@ python main.py --folder "C:\Downloads" --dry-run   # show the plan
 python main.py --folder "C:\Downloads"             # ask for confirmation
 python main.py --folder "C:\Downloads" --yes       # move right away
 python main.py --undo                              # undo the last sort
+python main.py --undo --dry-run                    # show what undo would restore
 python main.py --version                           # print the app version
 python main.py --list-categories                   # list categories and extensions
 ```
@@ -134,10 +136,11 @@ Add `--json` to get a machine-readable result instead of text (with a real sort,
 python main.py --folder "C:\Downloads" --dry-run --json
 python main.py --folder "C:\Downloads" --yes --json
 python main.py --undo --json
+python main.py --undo --dry-run --json
 ```
 
-The JSON contains `mode`, the moved files with their categories, counters and an
-`errors` list.
+The JSON contains `mode` (`sort`, `dry-run`, `undo` or `undo-dry-run`), the affected
+files with their categories, counters and an `errors` list.
 
 ## Custom categories
 

@@ -60,6 +60,41 @@ def test_confirmation_without_stdin_cancels(tmp_path, monkeypatch, capsys):
     assert "Отменено" in capsys.readouterr().out
 
 
+def test_undo_dry_run_keeps_files_in_place(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+    _touch(tmp_path, "photo.jpg")
+    main(["--folder", str(tmp_path), "--yes"])
+
+    code = main(["--undo", "--dry-run"])
+
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "photo.jpg" in out
+    assert os.path.isfile(tmp_path / "Изображения" / "photo.jpg")
+    assert not os.path.isfile(tmp_path / "photo.jpg")
+
+
+def test_undo_dry_run_json_output(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+    _touch(tmp_path, "photo.jpg")
+    main(["--folder", str(tmp_path), "--yes"])
+    capsys.readouterr()  # отбрасываем вывод сортировки, оставляем только вывод отмены
+
+    code = main(["--undo", "--dry-run", "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert payload["mode"] == "undo-dry-run"
+    assert payload["restorable"] == 1
+    assert payload["moves"][0]["category"] == "Изображения"
+
+
+def test_undo_dry_run_without_history_returns_error(tmp_path, monkeypatch):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+
+    assert main(["--undo", "--dry-run"]) == 1
+
+
 def test_undo_restores_last_sort(tmp_path, monkeypatch):
     monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
     _touch(tmp_path, "photo.jpg")
