@@ -176,7 +176,12 @@ def run_cli(args):
         return 1
 
     if not args.yes:
-        answer = input(f"Переместить файлов: {len(plan.moves)}? [y/N] ")
+        try:
+            answer = input(f"Переместить файлов: {len(plan.moves)}? [y/N] ")
+        except EOFError:
+            # Запуск из скрипта без stdin: считаем это отказом, а не падением.
+            print("Отменено.")
+            return 0
         if answer.strip().lower() not in {"y", "yes", "д", "да"}:
             print("Отменено.")
             return 0

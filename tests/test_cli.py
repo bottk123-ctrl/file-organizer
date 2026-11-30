@@ -44,6 +44,22 @@ def test_sort_asks_for_confirmation(tmp_path, monkeypatch, capsys):
     assert "Отменено" in capsys.readouterr().out
 
 
+def test_confirmation_without_stdin_cancels(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+    _touch(tmp_path, "photo.jpg")
+
+    def _no_stdin(_prompt):
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", _no_stdin)
+
+    code = main(["--folder", str(tmp_path)])
+
+    assert code == 0
+    assert os.path.isfile(tmp_path / "photo.jpg")
+    assert "Отменено" in capsys.readouterr().out
+
+
 def test_undo_restores_last_sort(tmp_path, monkeypatch):
     monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
     _touch(tmp_path, "photo.jpg")
