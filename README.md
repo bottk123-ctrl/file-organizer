@@ -128,7 +128,7 @@ python main.py --version                           # print the app version
 python main.py --list-categories                   # list categories and extensions
 ```
 
-Exit code `0` means success, `1` means an error or a failed undo.
+Exit code `0` means success; `1` means an error, a failed undo, or nothing to undo.
 Add `--json` to get a machine-readable result instead of text (with a real sort,
 `--yes` is required as well):
 

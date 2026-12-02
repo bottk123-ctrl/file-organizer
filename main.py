@@ -136,7 +136,8 @@ def _run_undo(args):
             if errors:
                 print()
                 print("\n".join(errors))
-        return 0
+        # Как и реальная отмена: если вернуть нечего, это не успех.
+        return 0 if restorable else 1
 
     undo = undo_sort(result)
     if result.moved_paths:

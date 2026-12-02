@@ -95,6 +95,22 @@ def test_undo_dry_run_without_history_returns_error(tmp_path, monkeypatch):
     assert main(["--undo", "--dry-run"]) == 1
 
 
+def test_undo_dry_run_reports_nothing_restorable(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+    _touch(tmp_path, "photo.jpg")
+    main(["--folder", str(tmp_path), "--yes"])
+    # Исходное место снова занято — вернуть файл некуда.
+    _touch(tmp_path, "photo.jpg")
+    capsys.readouterr()
+
+    code = main(["--undo", "--dry-run"])
+
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "Нет файлов для восстановления" in out
+    assert "на исходном месте уже есть файл" in out
+
+
 def test_undo_restores_last_sort(tmp_path, monkeypatch):
     monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
     _touch(tmp_path, "photo.jpg")
