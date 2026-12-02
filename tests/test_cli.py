@@ -1,7 +1,7 @@
 import json
 import os
 
-from main import main
+from main import _expand_folder, main
 
 
 def _touch(folder, name):
@@ -109,6 +109,22 @@ def test_undo_dry_run_reports_nothing_restorable(tmp_path, monkeypatch, capsys):
     assert code == 1
     assert "Нет файлов для восстановления" in out
     assert "на исходном месте уже есть файл" in out
+
+
+def test_folder_accepts_env_var(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("FILE_ORGANIZER_TEST_DIR", str(tmp_path))
+    _touch(tmp_path, "photo.jpg")
+
+    code = main(["--folder", "%FILE_ORGANIZER_TEST_DIR%", "--dry-run"])
+
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "Изображения" in out
+
+
+def test_expand_folder_handles_home():
+    assert _expand_folder("~") == os.path.expanduser("~")
 
 
 def test_undo_restores_last_sort(tmp_path, monkeypatch):
