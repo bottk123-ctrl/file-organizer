@@ -1,7 +1,7 @@
 import json
 import os
 
-from main import _expand_folder, main
+from main import main
 
 
 def _touch(folder, name):
@@ -121,10 +121,6 @@ def test_folder_accepts_env_var(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert code == 0
     assert "Изображения" in out
-
-
-def test_expand_folder_handles_home():
-    assert _expand_folder("~") == os.path.expanduser("~")
 
 
 def test_undo_restores_last_sort(tmp_path, monkeypatch):

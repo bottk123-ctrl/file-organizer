@@ -29,7 +29,8 @@ touches anything and a one-click **undo**.
 
 - Folder picker via the native system dialog.
 - You can also type or paste a path by hand — the action buttons enable themselves,
-  and Enter builds the preview right away.
+  and Enter builds the preview right away. `~` and environment variables such as
+  `%USERPROFILE%` are expanded in typed paths.
 - **Preview** — a list of planned moves (`file → category`) plus a per-category
   summary before anything changes.
 - **Undo** — reverts the last sort: files go back to their original locations and
@@ -212,6 +213,7 @@ file-organizer/
     ├── __init__.py
     ├── history.py             # last-sort history for undo
     ├── organizer.py           # sorting, preview, and undo logic
+    ├── paths.py               # ~ and environment variable expansion
     └── rules.py               # categories, extensions and service files
 ```
 

@@ -8,6 +8,7 @@ from tkinter import filedialog, messagebox
 import config
 from core.history import clear_history, load_history, save_history
 from core.organizer import SortResult, plan_sort, apply_plan, undo_sort
+from core.paths import expand_path
 
 
 # Сколько строк предпросмотра показывать в окне, чтобы не подвесить интерфейс.
@@ -138,7 +139,7 @@ class App(ctk.CTk):
         self.open_button.configure(state=state)
 
     def open_folder(self):
-        folder = self.path_field.get().strip()
+        folder = expand_path(self.path_field.get().strip())
         if not folder or not os.path.isdir(folder):
             messagebox.showwarning(config.APP_NAME, "Папка не найдена.")
             return
@@ -156,7 +157,7 @@ class App(ctk.CTk):
         self.preview_box.configure(state="disabled")
 
     def _read_folder(self):
-        folder = self.path_field.get().strip()
+        folder = expand_path(self.path_field.get().strip())
         if not folder:
             messagebox.showwarning(config.APP_NAME, "Сначала выберите папку.")
             return None

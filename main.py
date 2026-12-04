@@ -5,6 +5,7 @@ import os
 import config
 from core.history import clear_history, load_history, save_history
 from core.organizer import SortResult, apply_plan, plan_sort, plan_undo, undo_sort
+from core.paths import expand_path
 from core.rules import OTHER_CATEGORY, build_lookup
 
 
@@ -159,11 +160,6 @@ def _run_undo(args):
     return 0 if undo.moved else 1
 
 
-def _expand_folder(folder):
-    """Развернуть ~ и переменные окружения в пути из --folder."""
-    return os.path.expandvars(os.path.expanduser(folder))
-
-
 def run_cli(args):
     if args.list_categories:
         if args.json:
@@ -179,7 +175,7 @@ def run_cli(args):
         print("Укажите папку через --folder.")
         return 1
 
-    folder = _expand_folder(args.folder)
+    folder = expand_path(args.folder)
     if not os.path.isdir(folder):
         print(f"Папка не найдена: {folder}")
         return 1
