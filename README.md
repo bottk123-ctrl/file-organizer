@@ -132,6 +132,9 @@ python main.py --list-categories                   # list categories and extensi
 Paths accept `~` and environment variables, e.g.
 `--folder "%USERPROFILE%\Downloads"`.
 
+If there is nothing to move, the command reports it and exits with `0` without
+asking for confirmation.
+
 Exit code `0` means success; `1` means an error, a failed undo, or nothing to undo.
 Add `--json` to get a machine-readable result instead of text (with a real sort,
 `--yes` is required as well):

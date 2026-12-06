@@ -145,6 +145,33 @@ def test_json_without_yes_reports_json_error(tmp_path, monkeypatch, capsys):
     assert payload["errors"] == ["Для --json при реальной сортировке добавьте --yes."]
 
 
+def test_empty_folder_sort_exits_without_confirmation(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+
+    def _no_input(_prompt):
+        raise AssertionError("подтверждение не должно запрашиваться")
+
+    monkeypatch.setattr("builtins.input", _no_input)
+
+    code = main(["--folder", str(tmp_path)])
+
+    assert code == 0
+    assert "Нет файлов для перемещения" in capsys.readouterr().out
+    assert not os.path.exists(tmp_path / "data" / "last-sort.json")
+
+
+def test_empty_folder_json_reports_zero_moves(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+
+    code = main(["--folder", str(tmp_path), "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert payload["mode"] == "sort"
+    assert payload["moved"] == 0
+    assert payload["moves"] == []
+
+
 def test_undo_restores_last_sort(tmp_path, monkeypatch):
     monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
     _touch(tmp_path, "photo.jpg")

@@ -205,6 +205,24 @@ def run_cli(args):
             _print_plan(plan)
         return 0
 
+    if not plan.moves:
+        # Сортировать нечего: не спрашиваем подтверждение и ничего не трогаем.
+        if args.json:
+            _print_json(
+                {
+                    "mode": "sort",
+                    "folder": folder,
+                    "moved": 0,
+                    "skipped": plan.skipped,
+                    "ignored": plan.ignored,
+                    "moves": [],
+                    "errors": [],
+                }
+            )
+        else:
+            print("Нет файлов для перемещения.")
+        return 0
+
     if args.json and not args.yes:
         return _fail_cli(args, "Для --json при реальной сортировке добавьте --yes.", folder=folder)
 
