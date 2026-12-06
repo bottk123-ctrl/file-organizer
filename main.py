@@ -160,6 +160,18 @@ def _run_undo(args):
     return 0 if undo.moved else 1
 
 
+def _fail_cli(args, message, mode="sort", folder=None):
+    """Ошибка в том же формате, что и успешный вывод: текст или JSON."""
+    if args.json:
+        payload = {"mode": mode, "errors": [message]}
+        if folder is not None:
+            payload["folder"] = folder
+        _print_json(payload)
+    else:
+        print(message)
+    return 1
+
+
 def run_cli(args):
     if args.list_categories:
         if args.json:
@@ -172,13 +184,11 @@ def run_cli(args):
         return _run_undo(args)
 
     if not args.folder:
-        print("Укажите папку через --folder.")
-        return 1
+        return _fail_cli(args, "Укажите папку через --folder.")
 
     folder = expand_path(args.folder)
     if not os.path.isdir(folder):
-        print(f"Папка не найдена: {folder}")
-        return 1
+        return _fail_cli(args, f"Папка не найдена: {folder}", folder=folder)
 
     plan = plan_sort(folder)
     if plan.errors:
@@ -196,8 +206,7 @@ def run_cli(args):
         return 0
 
     if args.json and not args.yes:
-        print("Для --json при реальной сортировке добавьте --yes.")
-        return 1
+        return _fail_cli(args, "Для --json при реальной сортировке добавьте --yes.", folder=folder)
 
     if not args.yes:
         try:

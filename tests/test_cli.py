@@ -123,6 +123,28 @@ def test_folder_accepts_env_var(tmp_path, monkeypatch, capsys):
     assert "Изображения" in out
 
 
+def test_missing_folder_json_reports_json_error(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+
+    code = main(["--folder", str(tmp_path / "nope"), "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 1
+    assert payload["mode"] == "sort"
+    assert "Папка не найдена" in payload["errors"][0]
+
+
+def test_json_without_yes_reports_json_error(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+    _touch(tmp_path, "photo.jpg")
+
+    code = main(["--folder", str(tmp_path), "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 1
+    assert payload["errors"] == ["Для --json при реальной сортировке добавьте --yes."]
+
+
 def test_undo_restores_last_sort(tmp_path, monkeypatch):
     monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
     _touch(tmp_path, "photo.jpg")
