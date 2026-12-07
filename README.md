@@ -208,7 +208,9 @@ file-organizer/
 │   ├── test_cli.py            # command line mode
 │   ├── test_history.py        # saved undo history
 │   ├── test_organizer.py      # sorting, conflicts and undo
-│   └── test_rules.py          # category rules
+│   ├── test_paths.py          # ~ and environment variable expansion
+│   ├── test_rules.py          # category rules
+│   └── test_ui.py             # window helpers
 ├── ui/
 │   ├── __init__.py
 │   └── app.py                 # main window and action handling
@@ -224,9 +226,9 @@ The `build/` and `dist/` folders are created by PyInstaller automatically.
 
 ## 📦 Data files
 
-The app stores its data in `%LOCALAPPDATA%\FileOrganizer`
-(`last-sort.json` with the last operation). Override the location with the
-`FILE_ORGANIZER_DATA_DIR` environment variable.
+The app stores its data in `%LOCALAPPDATA%\FileOrganizer`: `last-sort.json` with the
+last operation and, if you created one, `categories.json` with your custom rules.
+Override the location with the `FILE_ORGANIZER_DATA_DIR` environment variable.
 
 ## 📜 License
 
