@@ -64,7 +64,15 @@ def test_extension_lowercased():
 
 @pytest.mark.parametrize(
     "name",
-    ["desktop.ini", "Thumbs.db", "~$report.docx", "video.mp4.crdownload", "data.tmp"],
+    [
+        "desktop.ini",
+        "Thumbs.db",
+        "~$report.docx",
+        "video.mp4.crdownload",
+        "data.tmp",
+        ".env",
+        ".gitignore",
+    ],
 )
 def test_ignored_files(name):
     assert is_ignored(name)

@@ -43,7 +43,8 @@ touches anything and a one-click **undo**.
 - Automatic sorting of files into categories (see [Categories](#-categories)).
 - Category subfolders are created automatically.
 - Service and temporary files (`desktop.ini`, `Thumbs.db`, `~$*.docx`,
-  `*.crdownload`, `*.part`, `*.tmp`) are left alone.
+  `*.crdownload`, `*.part`, `*.tmp`) and hidden dot-files (`.env`, `.gitignore`)
+  are left alone.
 - Name-conflict resolution: a `name (1).ext` suffix is added on collision, and the
   destination is checked again right before the move, so a file that appeared while
   waiting for confirmation is never overwritten.

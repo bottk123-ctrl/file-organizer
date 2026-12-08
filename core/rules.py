@@ -60,6 +60,9 @@ def is_ignored(filename):
     name = filename.lower()
     if name in IGNORED_NAMES:
         return True
+    if name.startswith("."):
+        # Скрытые файлы (.env, .gitignore) обычно принадлежат проекту или системе.
+        return True
     if name.startswith(IGNORED_PREFIXES):
         return True
     return name.endswith(IGNORED_SUFFIXES)
