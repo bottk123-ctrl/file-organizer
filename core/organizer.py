@@ -8,7 +8,6 @@ from core.rules import get_category, is_ignored, build_lookup
 class SortPlan:
     def __init__(self):
         self.moves = []
-        self.skipped = 0
         self.ignored = 0
         self.errors = []
 
@@ -18,7 +17,7 @@ class SortPlan:
         return dict(counter.most_common())
 
     def summary(self):
-        text = f"К перемещению: {len(self.moves)}\nПропущено: {self.skipped}"
+        text = f"К перемещению: {len(self.moves)}"
         if self.ignored:
             text += f"\nСлужебных файлов пропущено: {self.ignored}"
         categories = self.by_category()
@@ -32,7 +31,6 @@ class SortPlan:
 class SortResult:
     def __init__(self):
         self.moved = 0
-        self.skipped = 0
         self.ignored = 0
         self.errors = []
         self.moved_paths = []
@@ -46,7 +44,7 @@ class SortResult:
         return result
 
     def summary(self):
-        text = f"Перемещено файлов: {self.moved}\nПропущено: {self.skipped}"
+        text = f"Перемещено файлов: {self.moved}"
         if self.ignored:
             text += f"\nСлужебных файлов пропущено: {self.ignored}"
         if self.errors:
@@ -106,7 +104,6 @@ def apply_plan(plan, on_progress=None):
     чтобы интерфейс мог показывать прогресс на больших папках.
     """
     result = SortResult()
-    result.skipped = plan.skipped
     result.ignored = plan.ignored
     result.errors.extend(plan.errors)
 
