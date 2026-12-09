@@ -120,6 +120,9 @@ def apply_plan(plan, on_progress=None):
             result.moved_paths.append((source, destination))
         except PermissionError:
             result.errors.append(f"{os.path.basename(source)}: файл занят другим процессом")
+        except FileNotFoundError:
+            # Файл исчез, пока ждали подтверждения.
+            result.errors.append(f"{os.path.basename(source)}: файл не найден, пропущен")
         except OSError as exc:
             result.errors.append(f"{os.path.basename(source)}: {exc}")
         if on_progress is not None:

@@ -20,6 +20,17 @@ def test_plan_ignores_subdirectories(tmp_path):
     assert [os.path.basename(source) for source, _ in plan.moves] == ["photo.jpg"]
 
 
+def test_apply_reports_file_that_vanished_after_planning(tmp_path):
+    _write_file(tmp_path, "photo.jpg")
+    plan = plan_sort(str(tmp_path))
+    os.remove(tmp_path / "photo.jpg")
+
+    result = apply_plan(plan)
+
+    assert result.moved == 0
+    assert result.errors == ["photo.jpg: файл не найден, пропущен"]
+
+
 def test_plan_reports_missing_folder(tmp_path):
     plan = plan_sort(str(tmp_path / "nope"))
 
