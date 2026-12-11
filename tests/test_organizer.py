@@ -112,6 +112,9 @@ def test_undo_restores_files_and_removes_empty_folders(tmp_path):
 
     assert undo.moved == 1
     assert os.path.isfile(tmp_path / "photo.jpg")
+    assert undo.moved_paths == [
+        (str(tmp_path / "photo.jpg"), str(tmp_path / "Изображения" / "photo.jpg"))
+    ]
     assert not os.path.isdir(tmp_path / "Изображения")
 
 

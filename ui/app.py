@@ -303,7 +303,7 @@ class App(ctk.CTk):
             clear_history()
             self.undo_button.configure(state="disabled")
 
-        self._set_preview("")
+        self._set_preview(self._result_preview(undo) if undo.moved_paths else "")
         self.status_label.configure(text=undo.summary())
         if undo.errors:
             messagebox.showwarning(config.APP_NAME, undo.summary())

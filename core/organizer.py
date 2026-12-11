@@ -172,6 +172,8 @@ def undo_sort(result):
             undo.errors.append(f"{os.path.basename(destination)}: {exc}")
 
     _remove_empty_dirs(restored)
+    # Возвращённые пары — чтобы интерфейс мог показать, что именно восстановлено.
+    undo.moved_paths = restored
     # Файлы, которые вернуть не удалось, остаются доступными для повторной отмены.
     failed = [pair for pair in result.moved_paths if pair not in restored]
     result.moved_paths = failed
