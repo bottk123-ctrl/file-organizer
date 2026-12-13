@@ -134,6 +134,17 @@ def test_missing_folder_json_reports_json_error(tmp_path, monkeypatch, capsys):
     assert "Папка не найдена" in payload["errors"][0]
 
 
+def test_file_instead_of_folder_reports_error(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+    target = _touch(tmp_path, "photo.jpg")
+
+    code = main(["--folder", str(target)])
+
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "не папка" in out
+
+
 def test_json_without_yes_reports_json_error(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
     _touch(tmp_path, "photo.jpg")

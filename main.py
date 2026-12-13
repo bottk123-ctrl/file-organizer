@@ -187,6 +187,8 @@ def run_cli(args):
 
     folder = expand_path(args.folder)
     if not os.path.isdir(folder):
+        if os.path.isfile(folder):
+            return _fail_cli(args, f"Это файл, а не папка: {folder}", folder=folder)
         return _fail_cli(args, f"Папка не найдена: {folder}", folder=folder)
 
     plan = plan_sort(folder)
