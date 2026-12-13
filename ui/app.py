@@ -32,6 +32,17 @@ def path_buttons_state(folder):
     return "normal" if folder.strip() else "disabled"
 
 
+def folder_error(folder):
+    """Почему путь не годится для работы, или None, если всё в порядке."""
+    if not folder:
+        return "Сначала выберите папку."
+    if os.path.isfile(folder):
+        return "Это файл, а не папка."
+    if not os.path.isdir(folder):
+        return "Папка не найдена."
+    return None
+
+
 class App(ctk.CTk):
     def __init__(self):
         ctk.set_appearance_mode(config.APPEARANCE_MODE)
@@ -158,11 +169,9 @@ class App(ctk.CTk):
 
     def _read_folder(self):
         folder = expand_path(self.path_field.get().strip())
-        if not folder:
-            messagebox.showwarning(config.APP_NAME, "Сначала выберите папку.")
-            return None
-        if not os.path.isdir(folder):
-            messagebox.showwarning(config.APP_NAME, "Папка не найдена.")
+        error = folder_error(folder)
+        if error:
+            messagebox.showwarning(config.APP_NAME, error)
             return None
         return folder
 
