@@ -253,6 +253,16 @@ def test_list_categories_includes_custom_rules(tmp_path, monkeypatch, capsys):
     assert payload["categories"]["Музыка"] == [".flp"]
 
 
+def test_list_categories_cannot_be_combined_with_folder(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+
+    code = main(["--folder", str(tmp_path), "--list-categories"])
+
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "нельзя совмещать" in out
+
+
 def test_dry_run_json_output(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
     _touch(tmp_path, "photo.jpg")

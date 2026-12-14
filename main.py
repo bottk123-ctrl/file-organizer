@@ -173,6 +173,12 @@ def _fail_cli(args, message, mode="sort", folder=None):
 
 def run_cli(args):
     if args.list_categories:
+        if args.folder or args.undo:
+            return _fail_cli(
+                args,
+                "Флаг --list-categories нельзя совмещать с --folder или --undo.",
+                mode="categories",
+            )
         if args.json:
             _print_json(_categories_payload())
         else:
