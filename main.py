@@ -186,6 +186,12 @@ def run_cli(args):
         return 0
 
     if args.undo:
+        if args.folder:
+            return _fail_cli(
+                args,
+                "Флаг --undo нельзя совмещать с --folder.",
+                mode="undo",
+            )
         return _run_undo(args)
 
     if not args.folder:
