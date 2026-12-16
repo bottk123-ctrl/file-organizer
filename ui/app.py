@@ -151,8 +151,9 @@ class App(ctk.CTk):
 
     def open_folder(self):
         folder = expand_path(self.path_field.get().strip())
-        if not folder or not os.path.isdir(folder):
-            messagebox.showwarning(config.APP_NAME, "Папка не найдена.")
+        error = folder_error(folder)
+        if error:
+            messagebox.showwarning(config.APP_NAME, error)
             return
         try:
             os.startfile(folder)  # Windows-специфичный вызов: открывает Проводник
