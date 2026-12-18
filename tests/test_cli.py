@@ -183,6 +183,26 @@ def test_empty_folder_json_reports_zero_moves(tmp_path, monkeypatch, capsys):
     assert payload["moves"] == []
 
 
+def test_cli_flags_without_folder_report_error(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+
+    code = main(["--dry-run"])
+
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "Укажите папку" in out
+
+
+def test_json_flag_without_folder_reports_json_error(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+
+    code = main(["--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 1
+    assert payload["errors"] == ["Укажите папку через --folder."]
+
+
 def test_undo_cannot_be_combined_with_folder(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
 

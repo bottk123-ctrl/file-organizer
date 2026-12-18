@@ -273,7 +273,16 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if args.folder or args.undo or args.list_categories:
+    # Любой флаг командной строки означает CLI-режим: без папки будет ошибка,
+    # а не неожиданное открытие окна (кроме --list-categories и --undo).
+    if (
+        args.folder
+        or args.undo
+        or args.list_categories
+        or args.dry_run
+        or args.json
+        or args.yes
+    ):
         return run_cli(args)
 
     # Окно импортируется лениво, чтобы CLI работал и без графической сессии.
