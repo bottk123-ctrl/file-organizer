@@ -136,6 +136,10 @@ Paths accept `~` and environment variables, e.g.
 If there is nothing to move, the command reports it and exits with `0` without
 asking for confirmation.
 
+`--undo` and `--list-categories` are modes of their own: they cannot be combined
+with `--folder` or with each other, and any flag without `--folder` reports an
+error instead of opening the window.
+
 Exit code `0` means success; `1` means an error, a failed undo, or nothing to undo.
 Add `--json` to get a machine-readable result instead of text (with a real sort,
 `--yes` is required as well):
