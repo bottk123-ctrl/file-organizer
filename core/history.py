@@ -21,13 +21,20 @@ def history_path():
 def save_history(moved_paths):
     """Сохранить последнюю сортировку, чтобы отмена работала после перезапуска."""
     path = history_path()
+    tmp = path + ".tmp"
     pairs = [[source, destination] for source, destination in moved_paths]
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as handle:
+        with open(tmp, "w", encoding="utf-8") as handle:
             json.dump({"moved": pairs}, handle, ensure_ascii=False, indent=2)
+        # Атомарная замена: сбой записи не оставит наполовину записанную историю.
+        os.replace(tmp, path)
     except OSError:
         # История — вспомогательная функция, её сбой не должен ломать сортировку.
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
         return False
     return True
 

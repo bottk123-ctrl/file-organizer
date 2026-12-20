@@ -19,6 +19,35 @@ def test_save_and_load_roundtrip(tmp_path, monkeypatch):
     assert history.load_history() == [(source, destination)]
 
 
+def test_save_history_leaves_no_temp_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+    source = _touch(tmp_path / "photo.jpg")
+    (tmp_path / "out").mkdir()
+    destination = _touch(tmp_path / "out" / "photo.jpg")
+
+    assert history.save_history([(source, destination)])
+
+    assert not (tmp_path / "data" / "last-sort.json.tmp").exists()
+    assert (tmp_path / "data" / "last-sort.json").is_file()
+
+
+def test_save_history_keeps_old_file_when_replace_fails(tmp_path, monkeypatch):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+    source = _touch(tmp_path / "photo.jpg")
+    (tmp_path / "out").mkdir()
+    destination = _touch(tmp_path / "out" / "photo.jpg")
+    assert history.save_history([(source, destination)])
+
+    def _failing_replace(_src, _dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr("core.history.os.replace", _failing_replace)
+
+    assert not history.save_history([])
+    assert history.load_history() == [(source, destination)]
+    assert not (tmp_path / "data" / "last-sort.json.tmp").exists()
+
+
 def test_load_history_missing_file_returns_empty(tmp_path, monkeypatch):
     monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
 
