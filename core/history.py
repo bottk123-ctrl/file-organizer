@@ -39,6 +39,9 @@ def load_history():
             data = json.load(handle)
     except (OSError, ValueError):
         return []
+    # Битый, но валидный JSON вроде [] или "text" не должен ронять загрузку.
+    if not isinstance(data, dict):
+        return []
 
     pairs = []
     for item in data.get("moved", []):

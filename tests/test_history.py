@@ -47,6 +47,15 @@ def test_load_history_skips_broken_entries(tmp_path, monkeypatch):
     assert history.load_history() == [("a", existing)]
 
 
+def test_load_history_ignores_non_object_json(tmp_path, monkeypatch):
+    monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
+    path = tmp_path / "data" / "last-sort.json"
+    path.parent.mkdir()
+    path.write_text("[]", encoding="utf-8")
+
+    assert history.load_history() == []
+
+
 def test_load_history_ignores_corrupted_json(tmp_path, monkeypatch):
     monkeypatch.setenv("FILE_ORGANIZER_DATA_DIR", str(tmp_path / "data"))
     path = tmp_path / "data" / "last-sort.json"
