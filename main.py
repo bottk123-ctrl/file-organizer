@@ -23,7 +23,7 @@ def build_parser():
     parser.add_argument(
         "--undo",
         action="store_true",
-        help="отменить последнюю сортировку",
+        help="отменить последнюю сортировку (с --dry-run — только показать)",
     )
     parser.add_argument(
         "-y",

@@ -1,7 +1,7 @@
 import json
 import os
 
-from main import main
+from main import build_parser, main
 
 
 def _touch(folder, name):
@@ -9,6 +9,10 @@ def _touch(folder, name):
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("x")
     return path
+
+
+def test_help_mentions_undo_dry_run():
+    assert "--dry-run" in build_parser().format_help()
 
 
 def test_dry_run_does_not_move_files(tmp_path, monkeypatch, capsys):
