@@ -17,6 +17,10 @@ touches anything and a one-click **undo**.
 
 ![Main window](assets/screenshots/main.png)
 
+**Preview**
+
+![Preview](assets/screenshots/preview.png)
+
 **Before sorting**
 
 ![Before sorting](assets/screenshots/before.png)
@@ -57,7 +61,8 @@ touches anything and a one-click **undo**.
 - Custom categories: drop a `categories.json` next to the history file (see below)
   to add your own extensions or override the built-ins — no code changes needed.
 - Error handling: locked files and access issues never crash the app.
-- Dark theme with a blue accent.
+- Light paper theme with a cobalt accent and bundled fonts (Unbounded, Golos Text,
+  JetBrains Mono — all OFL).
 
 > **Note:** only the **last** operation can be undone. Its history is kept in
 > `%LOCALAPPDATA%\FileOrganizer\last-sort.json`, so undo still works after the app
@@ -189,7 +194,8 @@ build.bat
 ```
 
 The script installs dependencies from `requirements-dev.txt` and builds the app
-with PyInstaller in `--onefile --windowed` mode with `--collect-all customtkinter`.
+with PyInstaller in `--onefile --windowed` mode with `--collect-all customtkinter`
+and bundles the fonts from `assets/fonts`.
 The result appears at `dist\FileOrganizer.exe`.
 
 ## 🏗 Project structure
@@ -208,6 +214,7 @@ file-organizer/
 ├── .github/
 │   └── workflows/             # CI: tests on every push and pull request
 ├── assets/
+│   ├── fonts/                 # Unbounded, Golos Text, JetBrains Mono (OFL)
 │   └── screenshots/           # README screenshots
 ├── tests/
 │   ├── test_cli.py            # command line mode
@@ -218,7 +225,8 @@ file-organizer/
 │   └── test_ui.py             # window helpers
 ├── ui/
 │   ├── __init__.py
-│   └── app.py                 # main window and action handling
+│   ├── app.py                 # main window and action handling
+│   └── theme.py               # palette, fonts and button styles
 └── core/
     ├── __init__.py
     ├── history.py             # last-sort history for undo

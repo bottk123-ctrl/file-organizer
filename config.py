@@ -1,5 +1,5 @@
 APP_NAME = "File Organizer"
 VERSION = "1.4.0"
 WINDOW_SIZE = "1000x650"
-APPEARANCE_MODE = "dark"
+APPEARANCE_MODE = "light"
 COLOR_THEME = "blue"
